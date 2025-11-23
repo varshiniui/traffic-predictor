@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Traffic Volume Predictor</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+       body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)),
+            url('https://images.unsplash.com/photo-1493238792000-8113da705763?auto=format&fit=crop&w=1920&q=80') 
+            no-repeat center center fixed;
+background-size: cover;
+    padding: 40px;
+    color: #000;
+    transition: background 0.3s ease;
+}
+        h2 {
+            text-align: center;
+            font-size: 2rem;
+            color: #fff;
+            background: rgba(33, 150, 243, 0.85);
+            padding: 12px 25px;
+            border-radius: 15px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+            display: inline-block;
+        }
+
+        form {
+            background: linear-gradient(135deg, #e0f7fa, #fff9c4); /* 🍧 colorful box */
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 600px;
+            margin: auto;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.2);
+            transition: background 0.3s ease;
+        }
+
+        label {
+            font-weight: 600;
+            color: #333;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            font-size: 1rem;
+            background-color: #ffffff;
+            color: #000;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #2196F3, #00BCD4);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: linear-gradient(135deg, #1976D2, #0097A7);
+            transform: scale(1.02);
+        }
+
+        .output {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 1.3em;
+            padding: 18px;
+            border-radius: 12px;
+            background-color: #ffffffee;
+            color: #1b5e20;
+            font-weight: 500;
+        }
+
+        .output::before {
+            content: "📊 Prediction Result: ";
+            font-weight: bold;
+            color: #00695c;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+
+        .switch input { display: none; }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #ccc;
+            transition: 0.4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px; width: 26px;
+            left: 4px; bottom: 4px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #2196F3;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        /* 🌙 DARK MODE FIXES */
+        body.dark-mode {
+            background: #0f1117;
+            color: #f1f1f1;
+        }
+
+        form.dark-mode {
+            background: linear-gradient(135deg, #1f2937, #2a2e38); /* 🖤 dark gradient box */
+            color: #f1f1f1;
+        }
+
+        form.dark-mode label {
+            color: #f1f1f1;
+        }
+
+        form.dark-mode input,
+        form.dark-mode select {
+            background-color: #2f3545;
+            color: #f1f1f1;
+            border: 1px solid #666;
+        }
+
+        .output.dark-mode {
+            background-color: #2f3545;
+            color: #8bc34a;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>🚦 Traffic Volume Predictor</h2>
+
+    <form method="POST" action="/predict">
+        <label>City Name:</label>
+        <input type="text" name="city" required placeholder="Eg: Chennai">
+
+        <label>Temperature (°C):</label>
+        <input type="number" name="temp" step="0.1" required>
+
+        <label>Rain (mm):</label>
+        <input type="number" name="rain" step="0.1" required>
+
+        <label>Snow (mm):</label>
+        <input type="number" name="snow" step="0.1" required>
+
+        <label>Hour (0-23):</label>
+        <input type="number" name="hour" min="0" max="23" required>
+
+        <label>Day of Week (0=Mon, 6=Sun):</label>
+        <input type="number" name="day" min="0" max="6" required>
+
+        <label>Month (1-12):</label>
+        <input type="number" name="month" min="1" max="12" required>
+
+        <label>Is Holiday? (0 = No, 1 = Yes):</label>
+        <select name="is_holiday" required>
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+        </select>
+
+        <label>Weather Description (encoded):</label>
+        <select name="weather_description" required>
+            <option value="0">Clear Sky</option>
+            <option value="1">Few Clouds</option>
+            <option value="2">Scattered Clouds</option>
+            <option value="3">Broken Clouds</option>
+            <option value="4">Light Rain</option>
+            <option value="5">Rain</option>
+            <option value="6">Snow</option>
+        </select>
+
+        <button type="submit">Predict</button>
+
+        <div style="text-align: center; margin-top: 20px;">
+            <label class="switch">
+                <input type="checkbox" id="darkToggle">
+                <span class="slider round"></span>
+            </label>
+            <p style="font-size: 0.9em; color: #333;">Toggle Dark Mode</p>
+        </div>
+
+        <div id="loading" style="display:none;text-align:center;">
+            <img src="https://i.imgur.com/llF5iyg.gif" width="50px" alt="Loading..." />
+            <p style="color: #333;">Predicting traffic volume...</p>
+        </div>
+    </form>
+
+    <div class="output" id="predictionBox" style="display: none;"></div>
+
+    <script>
+        const form = document.querySelector("form");
+        const loading = document.getElementById("loading");
+
+        form.addEventListener("submit", function () {
+            loading.style.display = "block";
+            sessionStorage.setItem("showPopup", "true");
+        });
+
+        const darkToggle = document.getElementById("darkToggle");
+        darkToggle.addEventListener("change", function () {
+            document.body.classList.toggle("dark-mode");
+            form.classList.toggle("dark-mode");
+            document.getElementById("predictionBox").classList.toggle("dark-mode");
+        });
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const prediction = urlParams.get('prediction');
+
+        if (prediction && sessionStorage.getItem("showPopup") === "true") {
+            const decoded = decodeURIComponent(prediction);
+            const outputBox = document.getElementById("predictionBox");
+            outputBox.textContent = decoded;
+            outputBox.style.display = "block";
+
+            Swal.fire({
+                title: "Prediction Ready!",
+                text: decoded,
+                icon: "success",
+                confirmButtonText: "Got it!"
+            });
+
+            sessionStorage.removeItem("showPopup");
+        }
+    </script>
+
+</body>
+</html>
